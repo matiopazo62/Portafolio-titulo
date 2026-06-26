@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Móvil PNMF – SAG Chile</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ───────────────────────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --sag-blue:#1565C0; --sag-red:#C62828; --sag-green:#2E7D32;
+  --green-light:#E8F5E9; --green-mid:#4CAF50;
+  --text:#1A1A1A; --text2:#555; --text3:#999;
+  --border:#E0E0E0; --bg:#F5F5F5; --white:#FFFFFF;
+  --card-shadow:0 2px 8px rgba(0,0,0,0.08);
+  --radius:12px; --radius-sm:8px;
+}
+body{font-family:'Inter',sans-serif;background:#E8E8E8;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px 0}
+
+/* ── PHONE SHELL ─────────────────────────────────────────────────── */
+.phone{
+  width:390px; min-height:844px;
+  background:var(--bg); border-radius:44px;
+  box-shadow:0 20px 80px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.1);
+  overflow:hidden; position:relative;
+  display:flex; flex-direction:column;
+}
+.phone-notch{height:44px;background:var(--white);display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12px;font-weight:600;color:var(--text);flex-shrink:0}
+.phone-notch .time{font-size:15px;font-weight:700}
+.phone-notch .icons{display:flex;gap:6px;align-items:center}
+.phone-notch .icons svg{width:16px;height:16px}
+
+/* ── SCREENS ─────────────────────────────────────────────────────── */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+
+/* ── SCROLLABLE CONTENT ──────────────────────────────────────────── */
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll-area::-webkit-scrollbar{display:none}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCREEN 1 – LOGIN
+═══════════════════════════════════════════════════════════════════ */
+#s-login{background:var(--white)}
+.login-bg{position:relative;height:320px;overflow:hidden;flex-shrink:0}
+.login-bg svg{width:100%;height:100%}
+.login-logo{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%)}
+.login-logo-box{display:flex;height:64px;border-radius:8px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.25)}
+.logo-s{background:var(--sag-blue);width:64px;display:flex;align-items:center;justify-content:center;color:white;font-size:32px;font-weight:800}
+.logo-a{background:var(--sag-red);width:64px;display:flex;align-items:center;justify-content:center;color:white;font-size:32px;font-weight:800}
+.logo-g{background:var(--sag-blue);width:64px;display:flex;align-items:center;justify-content:center;color:white;font-size:32px;font-weight:800}
+.login-card{background:white;flex:1;border-radius:28px 28px 0 0;margin-top:-28px;padding:28px 24px 32px;box-shadow:0 -4px 20px rgba(0,0,0,0.08)}
+.login-title{font-size:22px;font-weight:700;text-align:center;color:var(--text);margin-bottom:4px}
+.login-sub{font-size:14px;color:var(--text2);text-align:center;margin-bottom:28px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;display:block}
+.form-input{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;font-size:15px;font-family:'Inter',sans-serif;color:var(--text);background:white;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--sag-green)}
+.input-wrap{position:relative}
+.input-wrap .show-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--sag-green);font-weight:500;cursor:pointer}
+.remember-row{display:flex;align-items:center;gap:8px;margin-bottom:24px}
+.remember-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--sag-green)}
+.remember-row label{font-size:14px;color:var(--text2)}
+.btn-primary{width:100%;padding:15px;background:var(--sag-green);color:white;border:none;border-radius:var(--radius-sm);font-size:16px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:background .2s}
+.btn-primary:active{background:#1B5E20}
+.version{text-align:right;font-size:11px;color:var(--text3);margin-top:16px}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCREEN 2 – MÓDULOS
+═══════════════════════════════════════════════════════════════════ */
+#s-modulos{background:var(--white)}
+.top-bar{background:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0}
+.top-bar-sag{display:flex;height:36px;border-radius:5px;overflow:hidden}
+.top-bar-sag .s{background:var(--sag-blue);width:36px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:800}
+.top-bar-sag .a{background:var(--sag-red);width:36px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:800}
+.top-bar-sag .g{background:var(--sag-blue);width:36px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:800}
+.top-bar-icons{display:flex;gap:16px;align-items:center}
+.top-bar-icons svg{width:22px;height:22px;color:var(--text2)}
+.avatar{width:34px;height:34px;background:var(--sag-green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;font-weight:700}
+
+.module-header{padding:16px}
+.module-header-card{background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--card-shadow)}
+.module-header-card .mhc-row{display:flex;gap:12px;align-items:flex-start}
+.mhc-icon{width:44px;height:44px;background:#FFEBEE;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mhc-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:3px}
+.mhc-sub{font-size:12px;color:var(--text2);line-height:1.4}
+.mhc-divider{height:1px;background:var(--sag-red);width:32px;margin-top:10px}
+
+.module-body{padding:0 16px}
+.module-section-title{font-size:12px;font-weight:700;color:var(--text);letter-spacing:.08em;margin-bottom:12px;text-transform:uppercase}
+.process-card{background:white;border-radius:var(--radius);padding:16px;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:12px;cursor:pointer;transition:box-shadow .2s}
+.process-card:active{box-shadow:0 4px 16px rgba(0,0,0,0.15)}
+.process-icon{width:44px;height:44px;background:#FFEBEE;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.process-info{flex:1}
+.process-title{font-size:15px;font-weight:600;color:var(--text)}
+.process-sub{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.3}
+.process-arrow{color:var(--text3);font-size:18px}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCREEN 3–7 – FORMULARIO (pasos 1-5)
+═══════════════════════════════════════════════════════════════════ */
+.form-screen{background:var(--bg)}
+.form-topbar{background:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0}
+.form-topbar-title{font-size:15px;font-weight:600;color:var(--text);flex:1;margin-left:8px}
+.form-topbar-info{width:24px;height:24px;border:1.5px solid var(--text3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text3);font-weight:700}
+
+/* TABS */
+.form-tabs{background:white;display:flex;align-items:center;padding:0 12px;gap:4px;border-bottom:1.5px solid var(--border);flex-shrink:0;overflow-x:auto}
+.form-tabs::-webkit-scrollbar{display:none}
+.form-tab{display:flex;flex-direction:column;align-items:center;padding:10px 10px 8px;position:relative;cursor:pointer;flex-shrink:0;gap:3px}
+.form-tab svg{width:18px;height:18px;color:var(--text3)}
+.form-tab span{font-size:10px;color:var(--text3);white-space:nowrap;font-weight:500}
+.form-tab.active svg,.form-tab.active span{color:var(--sag-green)}
+.form-tab.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--sag-green);border-radius:2px 2px 0 0}
+.progress-badge{margin-left:auto;background:var(--green-light);color:var(--sag-green);font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;flex-shrink:0}
+
+/* STEP CONTENT */
+.step-content{padding:12px}
+.field-card{background:white;border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--card-shadow)}
+.field-label{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.field-label .req{color:var(--sag-red)}
+.f-input{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);background:white;outline:none}
+.f-input:focus{border-color:var(--sag-green)}
+.f-input::placeholder{color:var(--text3)}
+.f-textarea{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);background:white;outline:none;resize:none;height:90px}
+.f-select{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);background:white;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.input-icon-row{display:flex;align-items:center;gap:6px}
+.input-icon-row .icon{font-size:16px}
+
+/* GPS card */
+.gps-btn{width:100%;padding:13px;background:var(--sag-green);color:white;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px}
+.gps-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gps-item label{font-size:11px;color:var(--text3);display:block;margin-bottom:4px}
+
+/* Checkbox row */
+.check-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.check-row:last-child{border-bottom:none}
+.check-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--sag-green);flex-shrink:0}
+.check-row label{font-size:14px;color:var(--text);cursor:pointer}
+
+/* Agregar integrante btn */
+.btn-add-integrante{width:100%;padding:12px;background:var(--text);color:white;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* Date input row */
+.date-row{display:flex;align-items:center;gap:8px}
+.date-row .f-input{flex:1}
+.date-row .cal-icon{font-size:20px;cursor:pointer}
+
+/* Hospedante accordion */
+.hosp-card{background:white;border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--card-shadow);overflow:hidden}
+.hosp-card-header{display:flex;align-items:center;justify-content:space-between;padding:14px;cursor:pointer;border-bottom:1px solid var(--border)}
+.hosp-card-header .left{display:flex;align-items:center;gap:8px}
+.hosp-card-header .chevron{font-size:14px;color:var(--text3);transition:transform .2s}
+.hosp-card-header.open .chevron{transform:rotate(180deg)}
+.hosp-card-body{padding:14px;display:none}
+.hosp-card-body.open{display:block}
+.delete-btn{width:32px;height:32px;background:#FFEBEE;border:none;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+
+/* Tratamiento */
+.trat-card{background:#F8FFF8;border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-top:10px}
+.trat-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+
+.btn-add-trat{width:100%;padding:12px;background:var(--sag-green);color:white;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px}
+
+/* Resumen */
+.resumen-card{background:white;border-radius:var(--radius);padding:16px;box-shadow:var(--card-shadow);margin-bottom:10px}
+.resumen-title-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.resumen-icon{width:40px;height:40px;background:var(--sag-green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.resumen-title{font-size:15px;font-weight:600;color:var(--text)}
+.resumen-sub{font-size:12px;color:var(--text2)}
+.resumen-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F0F0F0}
+.resumen-row:last-child{border-bottom:none}
+.resumen-row .label{font-size:13px;color:var(--text2)}
+.resumen-row .value{font-size:14px;font-weight:700;color:var(--sag-green)}
+.resumen-row .value.zero{color:var(--text)}
+
+/* Firmas */
+.firma-box{border:2px dashed var(--border);border-radius:var(--radius-sm);height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .2s}
+.firma-box:hover{border-color:var(--sag-green)}
+.firma-box .firma-icon{font-size:24px}
+.firma-box .firma-text{font-size:12px;color:var(--text3)}
+.firma-done{border:2px solid var(--sag-green);background:var(--green-light);border-radius:var(--radius-sm);height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.firma-done .firma-check{font-size:32px}
+.firma-done .firma-name{font-size:12px;color:var(--sag-green);font-weight:600}
+
+/* Solicitudes list */
+.solicitud-item{background:white;border-radius:var(--radius);padding:14px;margin-bottom:8px;box-shadow:var(--card-shadow);cursor:pointer}
+.sol-row{display:flex;justify-content:space-between;align-items:flex-start}
+.sol-id{font-size:13px;font-weight:700;color:var(--sag-green)}
+.sol-date{font-size:12px;color:var(--text3)}
+.sol-address{font-size:13px;color:var(--text);margin:4px 0}
+.sol-jefe{font-size:12px;color:var(--text2)}
+.sol-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-top:6px}
+.badge-pending{background:#FFF8E1;color:#F57F17}
+.badge-obs{background:#FFEBEE;color:#C62828}
+.badge-ok{background:#E8F5E9;color:#2E7D32}
+
+/* ─── BOTTOM NAV ─────────────────────────────────────────────────── */
+.bottom-nav{background:white;border-top:1px solid var(--border);display:flex;padding:8px 0 16px;flex-shrink:0}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+.nav-item svg{width:22px;height:22px;color:var(--text3)}
+.nav-item span{font-size:10px;color:var(--text3);font-weight:500}
+.nav-item.active svg,.nav-item.active span{color:var(--sag-green)}
+.nav-item.active svg path{stroke:var(--sag-green)}
+
+/* ─── STEP NAVIGATION ──────────────────────────────────────────── */
+.step-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:transparent;flex-shrink:0}
+.step-dots{display:flex;gap:6px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.step-dot.active{background:var(--sag-green);width:20px;border-radius:4px}
+.nav-btn{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;transition:background .2s}
+.nav-btn.prev{background:var(--sag-green);color:white}
+.nav-btn.next{background:var(--sag-green);color:white}
+.nav-btn:disabled,.nav-btn.hidden{background:transparent;border:2px solid var(--border);color:var(--border);cursor:default}
+
+/* ─── BOTTOM ACTIONS BAR ─────────────────────────────────────────── */
+.actions-bar{background:white;border-top:1px solid var(--border);padding:10px 16px;display:flex;gap:8px;flex-shrink:0}
+.btn-save{flex:1;padding:13px;background:var(--text);color:white;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-cancel{flex:0.5;padding:13px;background:white;color:var(--text2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+
+/* ─── SECTION HEADER ─────────────────────────────────────────────── */
+.section-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.section-head .sec-icon{font-size:16px}
+.section-head .sec-title{font-size:15px;font-weight:700;color:var(--text)}
+
+/* ─── COLLAPSIBLE DATOS BANCARIOS ───────────────────────────────── */
+.collapsible-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px}
+.collapsible-header .ch-left{display:flex;align-items:center;gap:8px}
+.collapsible-header .ch-icon{font-size:18px}
+.collapsible-header .ch-title{font-size:14px;font-weight:600;color:var(--text)}
+.collapsible-header .ch-chevron{font-size:14px;color:var(--text3);transition:transform .2s}
+.collapsible-body{padding:0 14px 14px}
+
+/* ─── SOLICITUDES SCREEN ─────────────────────────────────────────── */
+.sol-tabs{display:flex;background:white;border-bottom:1.5px solid var(--border);flex-shrink:0}
+.sol-tab{flex:1;padding:12px;text-align:center;font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;position:relative}
+.sol-tab.active{color:var(--sag-green)}
+.sol-tab.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--sag-green)}
+
+/* ─── TOAST ──────────────────────────────────────────────────────── */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.85);color:white;padding:10px 20px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* ─── MODAL FIRMA ───────────────────────────────────────────────── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:white;border-radius:24px 24px 0 0;padding:20px;width:100%;max-width:390px}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:16px}
+.signature-canvas{width:100%;height:160px;border:2px dashed var(--border);border-radius:var(--radius-sm);background:#FAFAFA;cursor:crosshair}
+.modal-btns{display:flex;gap:8px;margin-top:14px}
+.modal-btn-clear{flex:1;padding:12px;background:white;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:500;font-family:'Inter',sans-serif;cursor:pointer}
+.modal-btn-ok{flex:2;padding:12px;background:var(--sag-green);color:white;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- STATUS BAR -->
+  <div class="phone-notch">
+    <span class="time" id="clock">3:55</span>
+    <div class="icons">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 1: LOGIN
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen active" id="s-login">
+    <div class="login-bg">
+      <svg viewBox="0 0 390 320" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#B8D4C8"/>
+            <stop offset="100%" stop-color="#D4E8DC"/>
+          </linearGradient>
+        </defs>
+        <rect width="390" height="320" fill="url(#sky)"/>
+        <!-- Mountains -->
+        <ellipse cx="195" cy="200" rx="220" ry="100" fill="#C5D9C8" opacity=".6"/>
+        <path d="M0 280 Q60 180 130 220 Q180 170 260 200 Q320 170 390 210 L390 320 L0 320Z" fill="#8BAF8E" opacity=".5"/>
+        <path d="M0 300 Q80 250 160 270 Q220 240 290 260 Q340 240 390 255 L390 320 L0 320Z" fill="#6A9B6E" opacity=".7"/>
+        <!-- Fields -->
+        <path d="M0 300 Q100 290 200 300 Q300 310 390 298 L390 320 L0 320Z" fill="#4A7A4E" opacity=".8"/>
+        <path d="M20 310 Q120 305 220 312 Q310 318 390 308 L390 320 L20 320Z" fill="#3D6B41" opacity=".9"/>
+      </svg>
+      <div class="login-logo">
+        <div class="login-logo-box">
+          <div class="logo-s">S</div>
+          <div class="logo-a">A</div>
+          <div class="logo-g">G</div>
+        </div>
+      </div>
+    </div>
+    <div class="login-card">
+      <h1 class="login-title">Servicio Agrícola y Ganadero</h1>
+      <p class="login-sub">Aplicación Móvil</p>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input class="form-input" type="email" placeholder="correo@agricultura.gob" value="matias.opazo@sag.gob.cl">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <div class="input-wrap">
+          <input class="form-input" type="password" id="pass-input" placeholder="Ingrese su contraseña" value="••••••••" style="padding-right:70px">
+          <span class="show-btn" onclick="togglePass()">Mostrar</span>
+        </div>
+      </div>
+      <div class="remember-row">
+        <input type="checkbox" checked>
+        <label>Recordarme</label>
+      </div>
+      <button class="btn-primary" onclick="showScreen('s-modulos')">Iniciar Sesión</button>
+      <div class="version">v1.0.5</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 2: MÓDULOS
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-modulos">
+    <div class="top-bar">
+      <div class="top-bar-sag"><div class="s">S</div><div class="a">A</div><div class="g">G</div></div>
+      <div class="top-bar-icons">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="avatar">M</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="module-header">
+        <div class="module-header-card">
+          <div class="mhc-row">
+            <div class="mhc-icon">🦟</div>
+            <div>
+              <div class="mhc-title">Erradicación Mosca de la Fruta</div>
+              <div class="mhc-sub">Módulo para gestión de actividades de erradicación y control de mosca de la fruta</div>
+            </div>
+          </div>
+          <div class="mhc-divider"></div>
+          <p style="font-size:13px;color:var(--text2);margin-top:12px">Bienvenido al módulo Erradicación Mosca de la Fruta. Selecciona el proceso que deseas realizar.</p>
+        </div>
+      </div>
+      <div class="module-body">
+        <div class="module-section-title">Procesos Disponibles</div>
+        <div class="process-card" onclick="showScreen('s-paso1')">
+          <div class="process-icon">🦟</div>
+          <div class="process-info">
+            <div class="process-title">Registro de Visitas a Propiedades</div>
+            <div class="process-sub">Registro de Visitas a Propiedades - Mosca de la Fruta</div>
+          </div>
+          <span class="process-arrow">›</span>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav" id="nav-modulos">
+      <div class="nav-item" onclick="navTo('inicio','nav-modulos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Inicio</span>
+      </div>
+      <div class="nav-item" onclick="navTo('solicitudes','nav-modulos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Solicitudes</span>
+      </div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Módulos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 3: PASO 1 – INFORMACIÓN GENERAL
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen form-screen" id="s-paso1">
+    <div class="form-topbar">
+      <div class="top-bar-sag"><div class="s">S</div><div class="a">A</div><div class="g">G</div></div>
+      <span class="form-topbar-title" style="text-align:center">Registro de Visitas a Propiedades</span>
+      <div class="form-topbar-info">ℹ</div>
+    </div>
+    <div class="form-tabs">
+      <div class="form-tab active" onclick="goStep(1)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Información General</span>
+      </div>
+      <div class="form-tab" onclick="goStep(2)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Propiedad</span>
+      </div>
+      <div class="form-tab" onclick="goStep(3)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Hospedantes</span>
+      </div>
+      <div class="form-tab" onclick="goStep(4)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Resumen</span>
+      </div>
+      <div class="form-tab" onclick="goStep(5)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Firmas y Datos</span>
+      </div>
+      <div class="progress-badge">17%</div>
+    </div>
+    <div class="scroll-area step-content">
+      <!-- Fecha -->
+      <div class="field-card">
+        <div class="field-label"><span>📅</span> Fecha <span class="req">*</span></div>
+        <div class="date-row">
+          <input class="f-input" type="text" value="16-01-2026" style="flex:1">
+          <span class="cal-icon">📅</span>
+        </div>
+      </div>
+      <!-- Jefe -->
+      <div class="field-card">
+        <div class="field-label"><span>👤</span> Jefe de Equipo <span class="req">*</span></div>
+        <input class="f-input" type="text" value="matias.opazo@sag.gob.cl" readonly style="background:#F8F8F8;color:var(--text2)">
+      </div>
+      <!-- Integrantes -->
+      <div class="field-card">
+        <div class="field-label"><span>👥</span> Integrantes del Equipo <span class="req">*</span></div>
+        <button class="btn-add-integrante" onclick="addIntegrante()">+ Agregar Integrante</button>
+        <div id="integrantes-list" style="margin-top:8px"></div>
+      </div>
+      <!-- Cuadrante -->
+      <div class="field-card">
+        <div class="field-label"><span>📍</span> Número o Nombre del Cuadrante <span class="req">*</span></div>
+        <input class="f-input" type="text" placeholder="Ej: Cuadrante 5A">
+      </div>
+      <!-- Resolución -->
+      <div class="field-card">
+        <div class="field-label"><span>📄</span> Número de Resolución <span class="req">*</span></div>
+        <input class="f-input" type="text" placeholder="Ej: RES-2025-001">
+      </div>
+      <!-- Patente -->
+      <div class="field-card">
+        <div class="field-label"><span>🚗</span> Patente del Vehículo <span class="req">*</span></div>
+        <input class="f-input" type="text" placeholder="Ej: ABCD12">
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="step-nav">
+      <button class="nav-btn prev hidden" disabled>‹</button>
+      <div class="step-dots">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <button class="nav-btn next" onclick="goStep(2)">›</button>
+    </div>
+    <div class="actions-bar">
+      <button class="btn-save" onclick="showToast('✓ Registro guardado')">💾 Guardar Registro</button>
+      <button class="btn-cancel" onclick="showScreen('s-modulos')">✕ Cancelar</button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="showScreen('s-modulos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></div>
+      <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Solicitudes</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Módulos</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 4: PASO 2 – PROPIEDAD
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen form-screen" id="s-paso2">
+    <div class="form-topbar">
+      <div class="top-bar-sag"><div class="s">S</div><div class="a">A</div><div class="g">G</div></div>
+      <span class="form-topbar-title" style="text-align:center">Registro de Visitas a Propiedades</span>
+      <div class="form-topbar-info">ℹ</div>
+    </div>
+    <div class="form-tabs">
+      <div class="form-tab" onclick="goStep(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Información General</span></div>
+      <div class="form-tab active" onclick="goStep(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Propiedad</span></div>
+      <div class="form-tab" onclick="goStep(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Hospedantes</span></div>
+      <div class="form-tab" onclick="goStep(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Resumen</span></div>
+      <div class="form-tab" onclick="goStep(5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Firmas y Datos</span></div>
+      <div class="progress-badge">17%</div>
+    </div>
+    <div class="scroll-area step-content">
+      <!-- Sección Datos Propiedad -->
+      <div class="field-card">
+        <div class="section-head"><span class="sec-icon">🏡</span><span class="sec-title">Datos de la Propiedad</span></div>
+        <div class="field-label"><span>📍</span> Dirección Completa <span class="req">*</span></div>
+        <input class="f-input" type="text" placeholder="Calle, número, comuna...">
+      </div>
+      <!-- GPS -->
+      <div class="field-card">
+        <div class="field-label"><span>🛰️</span> Coordenadas GPS</div>
+        <button class="gps-btn" onclick="captureGPS()">📍 Obtener ubicación GPS</button>
+        <div class="gps-grid">
+          <div class="gps-item"><label>Este (X)</label><input class="f-input" type="text" id="gps-este" placeholder="—"></div>
+          <div class="gps-item"><label>Norte (Y)</label><input class="f-input" type="text" id="gps-norte" placeholder="—"></div>
+          <div class="gps-item"><label>Huso</label><input class="f-input" type="text" id="gps-huso" placeholder="—"></div>
+          <div class="gps-item"><label>Hemisferio</label><input class="f-input" type="text" id="gps-hemis" placeholder="—"></div>
+        </div>
+        <p style="font-size:11px;color:var(--text3);margin-top:8px">Presione el botón para capturar su ubicación actual (recomendado)</p>
+      </div>
+      <!-- Checkboxes especiales -->
+      <div class="field-card">
+        <div class="check-row">
+          <input type="checkbox" id="nadie-casa" onchange="toggleNadie()">
+          <label for="nadie-casa">🏠 No había nadie en casa</label>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="no-entrar" onchange="toggleNoEntrar()">
+          <label for="no-entrar">🚫 El dueño no me dejó entrar</label>
+        </div>
+      </div>
+      <!-- Datos propietario -->
+      <div class="field-card">
+        <div class="section-head"><span class="sec-icon">🧑‍🌾</span><span class="sec-title">Datos del Propietario</span></div>
+        <div class="field-label" style="margin-top:4px"><span>👤</span> Nombre del Dueño o Encargado</div>
+        <input class="f-input" type="text" placeholder="Nombre completo" style="margin-bottom:10px">
+        <div class="field-label"><span>🪪</span> RUT del Dueño</div>
+        <input class="f-input" type="text" placeholder="12.345.678-9" style="margin-bottom:10px">
+        <div class="field-label"><span>📱</span> Teléfono del Propietario (+56)</div>
+        <input class="f-input" type="tel" placeholder="9 1234 5678" style="margin-bottom:10px">
+        <div class="field-label"><span>✉️</span> Correo Electrónico del Propietario</div>
+        <input class="f-input" type="email" placeholder="correo@ejemplo.cl" style="margin-bottom:10px">
+        <div class="field-label"><span>📝</span> Observaciones</div>
+        <textarea class="f-textarea" placeholder="Ingrese observaciones sobre esta propiedad..."></textarea>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="step-nav">
+      <button class="nav-btn prev" onclick="goStep(1)">‹</button>
+      <div class="step-dots">
+        <div class="step-dot"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div>
+      </div>
+      <button class="nav-btn next" onclick="goStep(3)">›</button>
+    </div>
+    <div class="actions-bar">
+      <button class="btn-save" onclick="showToast('✓ Registro guardado')">💾 Guardar Registro</button>
+      <button class="btn-cancel" onclick="showScreen('s-modulos')">✕ Cancelar</button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="showScreen('s-modulos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></div>
+      <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Solicitudes</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Módulos</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 5: PASO 3 – HOSPEDANTES Y TRATAMIENTOS
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen form-screen" id="s-paso3">
+    <div class="form-topbar">
+      <div class="top-bar-sag"><div class="s">S</div><div class="a">A</div><div class="g">G</div></div>
+      <span class="form-topbar-title" style="text-align:center">Registro de Visitas a Propiedades</span>
+      <div class="form-topbar-info">ℹ</div>
+    </div>
+    <div class="form-tabs">
+      <div class="form-tab" onclick="goStep(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Información General</span></div>
+      <div class="form-tab" onclick="goStep(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Propiedad</span></div>
+      <div class="form-tab active" onclick="goStep(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Hospedantes</span></div>
+      <div class="form-tab" onclick="goStep(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Resumen</span></div>
+      <div class="form-tab" onclick="goStep(5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Firmas y Datos</span></div>
+      <div class="progress-badge">21%</div>
+    </div>
+    <div class="scroll-area step-content">
+      <div class="section-head"><span class="sec-icon">🌿</span><span class="sec-title">Hospedantes y Fruta Descargada</span></div>
+      <div id="hospedantes-container">
+        <!-- Hospedante 1 -->
+        <div class="hosp-card">
+          <div class="hosp-card-header open" onclick="toggleHosp(this)">
+            <div class="left">
+              <span class="chevron">▾</span>
+              <span style="font-size:14px;font-weight:600;color:var(--text)">Hospedante 1</span>
+            </div>
+            <button class="delete-btn" onclick="event.stopPropagation();removeHosp(this)">🗑️</button>
+          </div>
+          <div class="hosp-card-body open">
+            <div class="field-label">🌿 Nombre del Hospedante <span class="req">*</span></div>
+            <select class="f-select" style="margin-bottom:10px">
+              <option value="">Seleccione especie...</option>
+              <option>Durazno - Prunus persica</option>
+              <option>Manzana - Malus domestica</option>
+              <option>Pera - Pyrus communis</option>
+              <option>Higo - Ficus carica</option>
+              <option>Kiwi - Actinidia chinensis Planch.</option>
+              <option>Feijoa, Falsa Guayaba - Acca sellowiana</option>
+              <option>Quebracho flojo - Acanthosyris spinescens Griseb</option>
+              <option>Naranjo - Citrus sinensis</option>
+              <option>Limonero - Citrus limon</option>
+              <option>Veneno de bosquimano - Acokanthera oppositifolia</option>
+            </select>
+            <div class="field-label">🍊 Kg de Fruta Descargados</div>
+            <input class="f-input" type="number" placeholder="0.00" step="0.01" style="margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <input type="checkbox" id="sin-frutos-1">
+              <label for="sin-frutos-1" style="font-size:13px;color:var(--text2)">🚫 Esta especie está en crecimiento o no posee frutos</label>
+            </div>
+            <!-- Tratamiento 1 -->
+            <div class="trat-card">
+              <div class="trat-title">
+                <span>💊 Tratamiento 1</span>
+                <button class="delete-btn">🗑️</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                <input type="checkbox" id="sin-trat-1">
+                <label for="sin-trat-1" style="font-size:13px;color:var(--text2)">✕ Sin tratamiento aplicado</label>
+              </div>
+              <div class="field-label">🔬 Tipo de Tratamiento</div>
+              <select class="f-select" style="margin-bottom:10px">
+                <option value="">Seleccione tipo de tratamiento...</option>
+                <option>Producto al suelo</option>
+                <option>Producto al follaje</option>
+              </select>
+              <div class="field-label">💧 Litros Aplicados</div>
+              <input class="f-input" type="number" placeholder="0.00" step="0.01" style="margin-bottom:10px">
+              <div class="field-label">📐 Metros Cuadrados de Aplicación</div>
+              <input class="f-input" type="number" placeholder="0.00" step="0.01" style="margin-bottom:10px">
+              <div class="field-label">📊 Situación del Tratamiento</div>
+              <select class="f-select">
+                <option value="">Seleccione situación...</option>
+                <option>Terminada</option>
+                <option>Pendiente</option>
+                <option>En proceso</option>
+              </select>
+            </div>
+            <button class="btn-add-trat" onclick="addTratamiento(this)">⊕ Agregar Tratamiento</button>
+          </div>
+        </div>
+      </div>
+      <button style="width:100%;padding:13px;background:white;border:2px dashed var(--sag-green);border-radius:var(--radius-sm);color:var(--sag-green);font-size:14px;font-weight:600;cursor:pointer;margin-top:4px" onclick="addHospedante()">+ Agregar Hospedante</button>
+      <div style="height:16px"></div>
+    </div>
+    <div class="step-nav">
+      <button class="nav-btn prev" onclick="goStep(2)">‹</button>
+      <div class="step-dots"><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+      <button class="nav-btn next" onclick="goStep(4)">›</button>
+    </div>
+    <div class="actions-bar">
+      <button class="btn-save" onclick="showToast('✓ Registro guardado')">💾 Guardar Registro</button>
+      <button class="btn-cancel" onclick="showScreen('s-modulos')">✕ Cancelar</button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="showScreen('s-modulos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></div>
+      <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Solicitudes</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Módulos</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 6: PASO 4 – RESUMEN
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen form-screen" id="s-paso4">
+    <div class="form-topbar">
+      <div class="top-bar-sag"><div class="s">S</div><div class="a">A</div><div class="g">G</div></div>
+      <span class="form-topbar-title" style="text-align:center">Registro de Visitas a Propiedades</span>
+      <div class="form-topbar-info">ℹ</div>
+    </div>
+    <div class="form-tabs">
+      <div class="form-tab" onclick="goStep(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Información General</span></div>
+      <div class="form-tab" onclick="goStep(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Propiedad</span></div>
+      <div class="form-tab" onclick="goStep(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Hospedantes</span></div>
+      <div class="form-tab active" onclick="goStep(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Resumen</span></div>
+      <div class="form-tab" onclick="goStep(5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Firmas y Datos</span></div>
+      <div class="progress-badge">21%</div>
+    </div>
+    <div class="scroll-area step-content">
+      <div class="section-head"><span class="sec-icon">📄</span><span class="sec-title">Resumen del Informe</span></div>
+      <div class="resumen-card">
+        <div class="resumen-title-row">
+          <div class="resumen-icon">📊</div>
+          <div>
+            <div class="resumen-title">Resumen Automático</div>
+            <div class="resumen-sub">Este resumen se genera automáticamente basado en los datos ingresados</div>
+          </div>
+        </div>
+        <div class="resumen-row"><span class="label">Total de Hospedantes Registrados</span><span class="value">1</span></div>
+        <div class="resumen-row"><span class="label">Total de Kilos Descargados</span><span class="value zero">0,00 kg</span></div>
+        <div class="resumen-row"><span class="label">Hospedantes con Fruta</span><span class="value">1</span></div>
+        <div class="resumen-row"><span class="label">Hospedantes sin Fruta</span><span class="value zero">0</span></div>
+        <div class="resumen-row"><span class="label">Total de Litros Aplicados</span><span class="value zero">0,00 L</span></div>
+        <div class="resumen-row"><span class="label">Total de Metros Cuadrados de Aplicación</span><span class="value zero">0,00 m²</span></div>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="nav-btn prev" onclick="goStep(3)">‹</button>
+      <div class="step-dots"><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+      <button class="nav-btn next" onclick="goStep(5)">›</button>
+    </div>
+    <div class="actions-bar">
+      <button class="btn-save" onclick="showToast('✓ Registro guardado')">💾 Guardar Registro</button>
+      <button class="btn-cancel" onclick="showScreen('s-modulos')">✕ Cancelar</button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="showScreen('s-modulos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></div>
+      <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Solicitudes</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Módulos</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 7: PASO 5 – FIRMAS Y DATOS
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen form-screen" id="s-paso5">
+    <div class="form-topbar">
+      <div class="top-bar-sag"><div class="s">S</div><div class="a">A</div><div class="g">G</div></div>
+      <span class="form-topbar-title" style="text-align:center">Registro de Visitas a Propiedades</span>
+      <div class="form-topbar-info">ℹ</div>
+    </div>
+    <div class="form-tabs">
+      <div class="form-tab" onclick="goStep(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Información General</span></div>
+      <div class="form-tab" onclick="goStep(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Propiedad</span></div>
+      <div class="form-tab" onclick="goStep(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Hospedantes</span></div>
+      <div class="form-tab" onclick="goStep(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Resumen</span></div>
+      <div class="form-tab active" onclick="goStep(5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Firmas y Datos</span></div>
+      <div class="progress-badge">21%</div>
+    </div>
+    <div class="scroll-area step-content">
+      <!-- Datos bancarios collapsible -->
+      <div class="field-card" style="padding:0">
+        <div class="collapsible-header" onclick="toggleCollapse(this)">
+          <div class="ch-left"><span class="ch-icon">💳</span><span class="ch-title">Datos de Contacto y Bancarios</span></div>
+          <span class="ch-chevron">▾</span>
+        </div>
+        <div class="collapsible-body">
+          <div class="field-label">🏦 N° de Cuenta Bancaria</div>
+          <input class="f-input" type="text" placeholder="Ingrese número de cuenta" style="margin-bottom:10px">
+          <div class="field-label">🏛️ Banco</div>
+          <select class="f-select" style="margin-bottom:10px">
+            <option value="">Seleccione banco...</option>
+            <option>Banco de Chile</option><option>BancoEstado</option><option>Scotiabank</option>
+            <option>BCI</option><option>Itaú</option><option>Santander</option>
+            <option>BICE</option><option>Security</option><option>Falabella</option><option>Ripley</option>
+          </select>
+          <div class="field-label">💳 Tipo de Cuenta</div>
+          <select class="f-select" style="margin-bottom:10px">
+            <option value="">Seleccione...</option>
+            <option>Cuenta Vista</option><option>Cuenta Corriente</option><option>Cuenta de Ahorro</option>
+          </select>
+          <div class="field-label">📱 Teléfono</div>
+          <input class="f-input" type="tel" placeholder="+56 9 1234 5678" style="margin-bottom:10px">
+          <div class="field-label">✉️ Correo para Comprobante</div>
+          <input class="f-input" type="email" placeholder="usuario@ejemplo.cl" style="margin-bottom:10px">
+          <div class="field-label">📏 Superficie Total (ha)</div>
+          <input class="f-input" type="number" placeholder="Máx. 50 ha" max="50" style="margin-bottom:10px">
+          <div class="field-label">📐 Superficie Descargada (m²)</div>
+          <input class="f-input" type="number" placeholder="0.00">
+        </div>
+      </div>
+      <!-- Firmas -->
+      <div class="field-card">
+        <div class="section-head"><span class="sec-icon">✍️</span><span class="sec-title">Firmas Digitales</span></div>
+        <div class="field-label" style="margin-bottom:8px">Firma del Propietario <span class="req">*</span></div>
+        <div id="firma-prop" class="firma-box" onclick="openFirmaModal('propietario')">
+          <span class="firma-icon">✍️</span>
+          <span class="firma-text">Toque aquí para firmar</span>
+        </div>
+        <div class="field-label" style="margin-top:14px;margin-bottom:8px">Firma del Jefe de Equipo <span class="req">*</span></div>
+        <div id="firma-jefe" class="firma-box" onclick="openFirmaModal('jefe')">
+          <span class="firma-icon">✍️</span>
+          <span class="firma-text">Toque aquí para firmar</span>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="step-nav">
+      <button class="nav-btn prev" onclick="goStep(4)">‹</button>
+      <div class="step-dots"><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot active"></div></div>
+      <button class="nav-btn next hidden" disabled>›</button>
+    </div>
+    <div class="actions-bar">
+      <button class="btn-save" onclick="finalizarRegistro()">💾 Guardar Registro</button>
+      <button class="btn-cancel" onclick="showScreen('s-modulos')">✕ Cancelar</button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="showScreen('s-modulos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></div>
+      <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Solicitudes</span></div>
+      <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Módulos</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCREEN 8: SOLICITUDES
+  ══════════════════════════════════════════════════════ -->
+  <div class="screen" id="s-solicitudes" style="background:var(--bg)">
+    <div class="top-bar">
+      <div class="top-bar-sag"><div class="s">S</div><div class="a">A</div><div class="g">G</div></div>
+      <div class="top-bar-icons">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="avatar">M</div>
+      </div>
+    </div>
+    <div class="sol-tabs flex-shrink-0" style="display:flex;background:white;border-bottom:1.5px solid var(--border)">
+      <div class="sol-tab active">Mías</div>
+      <div class="sol-tab" onclick="this.parentNode.querySelectorAll('.sol-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active')">Todas</div>
+    </div>
+    <div class="scroll-area" style="padding:12px">
+      <div class="solicitud-item" onclick="goStep(1)">
+        <div class="sol-row">
+          <span class="sol-id">mf-2026-003</span>
+          <span class="sol-date">16-01-2026  15:30</span>
+        </div>
+        <div class="sol-address">📍 Av. Las Condes 1234, Las Condes</div>
+        <div class="sol-jefe">👤 matias.opazo@sag.gob.cl</div>
+        <span class="sol-badge badge-pending">⏳ Pendiente validación</span>
+      </div>
+      <div class="solicitud-item">
+        <div class="sol-row">
+          <span class="sol-id">mf-2026-002</span>
+          <span class="sol-date">15-01-2026  10:15</span>
+        </div>
+        <div class="sol-address">📍 Camino Lo Barnechea 456, Lo Barnechea</div>
+        <div class="sol-jefe">👤 matias.opazo@sag.gob.cl</div>
+        <span class="sol-badge badge-obs">⚠️ Observado</span>
+      </div>
+      <div class="solicitud-item">
+        <div class="sol-row">
+          <span class="sol-id">mf-2026-001</span>
+          <span class="sol-date">14-01-2026  09:00</span>
+        </div>
+        <div class="sol-address">📍 Calle Principal 789, Peñaflor</div>
+        <div class="sol-jefe">👤 matias.opazo@sag.gob.cl</div>
+        <span class="sol-badge badge-ok">✓ Validado</span>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="showScreen('s-modulos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></div>
+      <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Solicitudes</span></div>
+      <div class="nav-item" onclick="showScreen('s-modulos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Módulos</span></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MODAL FIRMA -->
+  <div class="modal-overlay" id="firma-modal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="firma-modal-title">Firma Digital</div>
+      <div class="modal-sub">Dibuje su firma en el área de abajo</div>
+      <canvas class="signature-canvas" id="sig-canvas" width="340" height="160"></canvas>
+      <div class="modal-btns">
+        <button class="modal-btn-clear" onclick="clearCanvas()">Limpiar</button>
+        <button class="modal-btn-ok" onclick="saveFirma()">✓ Confirmar Firma</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CLOCK ──────────────────────────────────────────────────────────────────
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes();
+}
+updateClock(); setInterval(updateClock,10000);
+
+// ── SCREEN NAVIGATION ──────────────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // scroll to top
+  const area = document.getElementById(id).querySelector('.scroll-area');
+  if(area) area.scrollTop=0;
+}
+
+const stepScreens=['','s-paso1','s-paso2','s-paso3','s-paso4','s-paso5'];
+function goStep(n){showScreen(stepScreens[n]);}
+
+// ── BOTTOM NAV ─────────────────────────────────────────────────────────────
+function navTo(dest, navId){
+  if(dest==='inicio') showScreen('s-modulos');
+  else if(dest==='solicitudes') showScreen('s-solicitudes');
+  else if(dest==='modulos') showScreen('s-modulos');
+}
+
+// ── TOGGLE PASSWORD ────────────────────────────────────────────────────────
+function togglePass(){
+  const i=document.getElementById('pass-input');
+  i.type=i.type==='password'?'text':'password';
+}
+
+// ── GPS CAPTURE ────────────────────────────────────────────────────────────
+function captureGPS(){
+  document.getElementById('gps-este').value='345678.12';
+  document.getElementById('gps-norte').value='6301234.56';
+  document.getElementById('gps-huso').value='19';
+  document.getElementById('gps-hemis').value='S';
+  showToast('📍 Ubicación GPS capturada');
+}
+
+// ── CHECKBOXES ESPECIALES ──────────────────────────────────────────────────
+function toggleNadie(){showToast('ℹ️ Observaciones requeridas');}
+function toggleNoEntrar(){showToast('ℹ️ Observaciones requeridas');}
+
+// ── AGREGAR INTEGRANTE ─────────────────────────────────────────────────────
+let intCount=0;
+function addIntegrante(){
+  intCount++;
+  const el=document.createElement('div');
+  el.style.cssText='display:flex;gap:6px;margin-top:6px;align-items:center';
+  el.innerHTML=`<input class="f-input" type="text" placeholder="Integrante ${intCount}" style="flex:1"><button onclick="this.parentNode.remove()" style="width:32px;height:40px;background:#FFEBEE;border:none;border-radius:6px;cursor:pointer;font-size:14px">✕</button>`;
+  document.getElementById('integrantes-list').appendChild(el);
+}
+
+// ── HOSPEDANTES ────────────────────────────────────────────────────────────
+let hospCount=1;
+function addHospedante(){
+  hospCount++;
+  const div=document.createElement('div');
+  div.className='hosp-card';
+  div.innerHTML=`<div class="hosp-card-header open" onclick="toggleHosp(this)">
+    <div class="left"><span class="chevron">▾</span><span style="font-size:14px;font-weight:600;color:var(--text)">Hospedante ${hospCount}</span></div>
+    <button class="delete-btn" onclick="event.stopPropagation();this.closest('.hosp-card').remove()">🗑️</button>
+  </div>
+  <div class="hosp-card-body open">
+    <div class="field-label">🌿 Nombre del Hospedante <span class="req">*</span></div>
+    <select class="f-select" style="margin-bottom:10px"><option>Seleccione especie...</option><option>Durazno - Prunus persica</option><option>Manzana - Malus domestica</option><option>Pera - Pyrus communis</option><option>Higo - Ficus carica</option></select>
+    <div class="field-label">🍊 Kg de Fruta Descargados</div>
+    <input class="f-input" type="number" placeholder="0.00" step="0.01" style="margin-bottom:10px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><input type="checkbox"><label style="font-size:13px;color:var(--text2)">🚫 Esta especie está en crecimiento o no posee frutos</label></div>
+    <button class="btn-add-trat" onclick="addTratamiento(this)">⊕ Agregar Tratamiento</button>
+  </div>`;
+  document.getElementById('hospedantes-container').appendChild(div);
+  showToast(`✓ Hospedante ${hospCount} agregado`);
+}
+
+function toggleHosp(header){
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+function removeHosp(btn){btn.closest('.hosp-card').remove();}
+
+// ── TRATAMIENTOS ───────────────────────────────────────────────────────────
+let tratCount=1;
+function addTratamiento(btn){
+  tratCount++;
+  const trat=document.createElement('div');
+  trat.className='trat-card';
+  trat.innerHTML=`<div class="trat-title"><span>💊 Tratamiento ${tratCount}</span><button class="delete-btn" onclick="this.closest('.trat-card').remove()">🗑️</button></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox"><label style="font-size:13px;color:var(--text2)">✕ Sin tratamiento aplicado</label></div>
+    <div class="field-label">🔬 Tipo de Tratamiento</div>
+    <select class="f-select" style="margin-bottom:10px"><option value="">Seleccione tipo...</option><option>Producto al suelo</option><option>Producto al follaje</option></select>
+    <div class="field-label">💧 Litros Aplicados</div>
+    <input class="f-input" type="number" placeholder="0.00" step="0.01" style="margin-bottom:10px">
+    <div class="field-label">📐 Metros Cuadrados de Aplicación</div>
+    <input class="f-input" type="number" placeholder="0.00" step="0.01" style="margin-bottom:10px">
+    <div class="field-label">📊 Situación</div>
+    <select class="f-select"><option value="">Seleccione...</option><option>Terminada</option><option>Pendiente</option><option>En proceso</option></select>`;
+  btn.before(trat);
+  showToast(`✓ Tratamiento ${tratCount} agregado`);
+}
+
+// ── COLLAPSIBLE ────────────────────────────────────────────────────────────
+function toggleCollapse(header){
+  const body=header.nextElementSibling;
+  const ch=header.querySelector('.ch-chevron');
+  const isOpen=body.style.display!=='none'&&body.style.display!=='';
+  body.style.display=isOpen?'none':'block';
+  ch.style.transform=isOpen?'rotate(-90deg)':'rotate(0deg)';
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ── FIRMA MODAL ────────────────────────────────────────────────────────────
+let currentFirma=null, isDrawing=false, ctx=null;
+
+function openFirmaModal(who){
+  currentFirma=who;
+  const titles={propietario:'Firma del Propietario',jefe:'Firma del Jefe de Equipo'};
+  document.getElementById('firma-modal-title').textContent=titles[who]||'Firma Digital';
+  document.getElementById('firma-modal').classList.add('open');
+  const canvas=document.getElementById('sig-canvas');
+  ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle='#1A1A1A'; ctx.lineWidth=2.5; ctx.lineCap='round'; ctx.lineJoin='round';
+
+  canvas.onmousedown=canvas.ontouchstart=startDraw;
+  canvas.onmousemove=canvas.ontouchmove=draw;
+  canvas.onmouseup=canvas.ontouchend=stopDraw;
+}
+
+function startDraw(e){isDrawing=true;ctx.beginPath();const p=getPos(e);ctx.moveTo(p.x,p.y);}
+function draw(e){if(!isDrawing)return;e.preventDefault();const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();}
+function stopDraw(){isDrawing=false;}
+function getPos(e){
+  const canvas=document.getElementById('sig-canvas');
+  const r=canvas.getBoundingClientRect();
+  const src=e.touches?e.touches[0]:e;
+  return{x:src.clientX-r.left,y:src.clientY-r.top};
+}
+function clearCanvas(){ctx&&ctx.clearRect(0,0,document.getElementById('sig-canvas').width,document.getElementById('sig-canvas').height);}
+
+function saveFirma(){
+  document.getElementById('firma-modal').classList.remove('open');
+  const el=document.getElementById('firma-'+(currentFirma==='jefe'?'jefe':'prop'));
+  el.className='firma-done';
+  el.innerHTML=`<span class="firma-check">✅</span><span class="firma-name">Firma capturada – ${new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}</span>`;
+  showToast('✓ Firma guardada correctamente');
+}
+
+function finalizarRegistro(){
+  showToast('✓ Registro enviado a validación');
+  setTimeout(()=>showScreen('s-solicitudes'),1500);
+}
+
+// Init
+document.getElementById('collapsible-body') && (document.getElementById('collapsible-body').style.display='block');
+</script>
+</body>
+</html>
